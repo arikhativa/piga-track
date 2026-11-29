@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Pie, PieChart } from "recharts";
 import { cn } from "#/lib/utils";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -46,9 +46,31 @@ export function PieChartCard({
 	className,
 	palette,
 }: PieChartCardProps) {
+	const chartRef = useRef<HTMLDivElement>(null);
+	const [tooltipDismissed, setTooltipDismissed] = useState(false);
 	const [tooltipTrigger, setTooltipTrigger] = useState<"hover" | "click">(
 		"hover",
 	);
+
+	useEffect(() => {
+		const handlePointerDown = (event: PointerEvent) => {
+			const sector =
+				event.target instanceof Element
+					? event.target.closest(".recharts-pie-sector")
+					: null;
+			setTooltipDismissed(!sector || !chartRef.current?.contains(sector));
+		};
+		const handleKeyDown = (event: KeyboardEvent) => {
+			if (event.key === "Escape") setTooltipDismissed(true);
+		};
+
+		document.addEventListener("pointerdown", handlePointerDown, true);
+		document.addEventListener("keydown", handleKeyDown);
+		return () => {
+			document.removeEventListener("pointerdown", handlePointerDown, true);
+			document.removeEventListener("keydown", handleKeyDown);
+		};
+	}, []);
 	const entries = Object.entries(data).sort(
 		([, a], [, b]) => Math.abs(b) - Math.abs(a),
 	);
@@ -95,16 +117,21 @@ export function PieChartCard({
 
 			<CardContent className="flex-1 pb-0">
 				<ChartContainer
+					ref={chartRef}
 					config={chartConfig}
 					className="mx-auto aspect-square w-full max-w-100 min-w-0"
 					onPointerDown={() => setTooltipTrigger("click")}
 					onPointerMove={(event) => {
-						if (event.pointerType === "mouse") setTooltipTrigger("hover");
+						if (event.pointerType === "mouse") {
+							setTooltipTrigger("hover");
+							setTooltipDismissed(false);
+						}
 					}}
 				>
 					<PieChart accessibilityLayer>
 						<ChartTooltip
 							trigger={tooltipTrigger}
+							active={tooltipDismissed ? false : undefined}
 							content={
 								<ChartTooltipContent nameKey="colorKey" labelKey="colorKey" />
 							}
