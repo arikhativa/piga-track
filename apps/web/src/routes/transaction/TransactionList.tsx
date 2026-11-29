@@ -26,6 +26,12 @@ const transactionFilters = [
 		key="description"
 		source="description@ilike"
 		placeholder="Smart search"
+		enterKeyHint="search"
+		onKeyDown={(event) => {
+			if (event.key === "Enter" && !event.nativeEvent.isComposing) {
+				event.currentTarget.blur();
+			}
+		}}
 		className="max-sm:w-full max-sm:[.filter-field:has(&)]:w-full"
 		alwaysOn
 	></SearchInput>,
