@@ -3,6 +3,7 @@ import { z } from "zod";
 export const dashboardRequestSchema = z.object({
 	from: z.iso.datetime(),
 	to: z.iso.datetime(),
+	subCategoryPriority: z.boolean().default(false),
 });
 
 export const dashboardResponseSchema = z.object({

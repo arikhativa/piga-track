@@ -7,16 +7,23 @@ import type { DateRange } from "#/hooks/use-dashboard-date-range";
 export function PieChartByCategories({
 	dateRange,
 	type,
+	subCategoryPriority = false,
 }: {
 	dateRange: DateRange;
 	type: "income" | "expenses";
+	subCategoryPriority?: boolean;
 }) {
-	const { data, isSuccess } = useDashboardData(dateRange);
+	const { data, isSuccess } = useDashboardData(dateRange, subCategoryPriority);
 
 	if (!isSuccess) return <Spinner />;
 
 	const categories =
 		type === "income" ? data.incomeCategories : data.expenseCategories;
+	const chartData = new Map<string, number>();
+
+	for (const { category, amount } of categories) {
+		chartData.set(category, (chartData.get(category) ?? 0) + amount);
+	}
 
 	return (
 		<PieChartCard
@@ -29,9 +36,7 @@ export function PieChartByCategories({
 					<Minus className="bg-pink-200 p-1 text-pink-600 rounded-full" />
 				)
 			}
-			data={Object.fromEntries(
-				categories.map(({ category, amount }) => [category, amount]),
-			)}
+			data={Object.fromEntries(chartData)}
 		/>
 	);
 }

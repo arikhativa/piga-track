@@ -1,5 +1,6 @@
 import { transaction, transactionCategory } from "@piga/db/schema";
 import { and, eq, gte, lt, sql } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import { createDb } from "../_shared/db.ts";
 import { jsonResponse } from "../_shared/helper.ts";
 import type { DB } from "../_shared/types.ts";
@@ -27,12 +28,19 @@ Deno.serve(async (req) => {
 			);
 		}
 
-		const { from, to } = result.data;
+		const { from, to, subCategoryPriority } = result.data;
+		const childCategory = alias(transactionCategory, "child_category");
+		const categoryId = subCategoryPriority
+			? sql<number>`coalesce(${childCategory.id}, ${transactionCategory.id})`
+			: transactionCategory.id;
+		const category = subCategoryPriority
+			? sql<string>`coalesce(${childCategory.value}, ${transactionCategory.value})`
+			: transactionCategory.value;
 
 		const rows = await db
 			.select({
-				categoryId: transactionCategory.id,
-				category: transactionCategory.value,
+				categoryId,
+				category,
 				isIncome: transactionCategory.is_income,
 				isExpense: transactionCategory.is_expense,
 
@@ -73,6 +81,13 @@ Deno.serve(async (req) => {
 				transactionCategory,
 				eq(transaction.category_id, transactionCategory.id),
 			)
+			.leftJoin(
+				childCategory,
+				and(
+					eq(transaction.sub_category_id, childCategory.id),
+					eq(childCategory.parent_id, transactionCategory.id),
+				),
+			)
 			.where(
 				and(
 					gte(transaction.transaction_at, new Date(from)),
@@ -80,8 +95,8 @@ Deno.serve(async (req) => {
 				),
 			)
 			.groupBy(
-				transactionCategory.id,
-				transactionCategory.value,
+				categoryId,
+				category,
 				transactionCategory.is_income,
 				transactionCategory.is_expense,
 			);
