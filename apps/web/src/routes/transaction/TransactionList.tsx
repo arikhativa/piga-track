@@ -145,7 +145,12 @@ const TransactionListTable = () => {
 		[setHiddenColumns],
 	);
 
-	return <TransactionDataTable hiddenColumns={defaultHiddenColumns} />;
+	return (
+		<TransactionDataTable
+			hiddenColumns={defaultHiddenColumns}
+			bulkActionButtons={isMobile ? false : undefined}
+		/>
+	);
 };
 
 export const TransactionList = () => {
