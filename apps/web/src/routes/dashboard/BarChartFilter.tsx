@@ -21,12 +21,7 @@ const selectionParsers = {
 export function BarChartFilter({ dateRange }: BarChartFilterProps) {
 	const [queryState, setQueryState] = useQueryStates(selectionParsers);
 
-	const subCategoryId = queryState.subCategoryId;
-	const categoryId =
-		subCategoryId !== null ? null : (queryState.categoryId ?? 1);
-	const selectedId = subCategoryId ?? categoryId;
-	const categoryFilter =
-		subCategoryId !== null ? "sub_category_id" : "category_id";
+	const categoryId = queryState.categoryId ?? 1;
 
 	const { data: categories = [], isPending: isCategoriesPending } =
 		useCategoryList();
@@ -35,8 +30,14 @@ export function BarChartFilter({ dateRange }: BarChartFilterProps) {
 		(category) => category.parent_id === null,
 	);
 	const subCategories = categories.filter(
-		(category) => category.parent_id !== null,
+		(category) => category.parent_id === categoryId,
 	);
+	const subCategoryId =
+		subCategories.find((category) => category.id === queryState.subCategoryId)
+			?.id ?? null;
+	const selectedId = subCategoryId ?? categoryId;
+	const categoryFilter =
+		subCategoryId !== null ? "sub_category_id" : "category_id";
 
 	const transactionDateRange = useMemo(
 		() => ({
@@ -152,10 +153,10 @@ export function BarChartFilter({ dateRange }: BarChartFilterProps) {
 				optionText="value"
 				emptyText="Sub category"
 				value={subCategoryId}
+				disabled={subCategories.length === 0}
 				isPending={isCategoriesPending}
 				onChange={(value) => {
 					void setQueryState({
-						categoryId: null,
 						subCategoryId: value ? Number(value) : null,
 					});
 				}}
