@@ -37,7 +37,7 @@ export function Dashboard() {
 				</div>
 
 				<div className="flex flex-col md:grid grid-cols-2 md:gap-8 ">
-					<DashboardSection title="Category">
+					<DashboardSection title="Data from the past 6 months">
 						<BarChartFilter dateRange={dateRange} />
 					</DashboardSection>
 				</div>
