@@ -42,6 +42,7 @@ export function DynamicSelect({
 	const [open, setOpen] = useState(false);
 	const [search, setSearch] = useState("");
 	const hasHistoryEntry = useRef(false);
+	const pendingClose = useRef<(() => void) | null>(null);
 
 	const getChoiceText = (choice: any) =>
 		typeof optionText === "function" ? optionText(choice) : choice[optionText];
@@ -73,6 +74,10 @@ export function DynamicSelect({
 			hasHistoryEntry.current = false;
 			setOpen(false);
 			setSearch("");
+
+			const onClose = pendingClose.current;
+			pendingClose.current = null;
+			onClose?.();
 		};
 
 		window.addEventListener("popstate", handlePopState);
@@ -80,7 +85,7 @@ export function DynamicSelect({
 	}, []);
 
 	const openDialog = () => {
-		if (disabled || isPending || open) return;
+		if (disabled || isPending || open || hasHistoryEntry.current) return;
 
 		window.history.pushState(
 			{ ...window.history.state, [HISTORY_KEY]: true },
@@ -92,13 +97,18 @@ export function DynamicSelect({
 		setOpen(true);
 	};
 
-	const closeDialog = (goBack = true) => {
+	const closeDialog = (onClose?: () => void) => {
+		if (pendingClose.current) return;
+
 		setOpen(false);
 		setSearch("");
 
-		if (goBack && hasHistoryEntry.current) {
-			hasHistoryEntry.current = false;
+		if (hasHistoryEntry.current) {
+			// Finish going back before onChange can update the URL or navigate.
+			pendingClose.current = () => onClose?.();
 			window.history.back();
+		} else {
+			onClose?.();
 		}
 	};
 
@@ -111,8 +121,7 @@ export function DynamicSelect({
 	};
 
 	const handleSelect = (choice: any) => {
-		closeDialog(false);
-		onChange(getChoiceValue(choice));
+		closeDialog(() => onChange(getChoiceValue(choice)));
 	};
 
 	const handleCreate = async () => {
@@ -121,8 +130,7 @@ export function DynamicSelect({
 
 		const id = await onCreate(newValue);
 
-		closeDialog(false);
-		onChange(id);
+		closeDialog(() => onChange(id));
 	};
 
 	const handleClear = () => {
