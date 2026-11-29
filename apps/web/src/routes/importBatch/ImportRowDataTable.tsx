@@ -40,7 +40,7 @@ export const ImportRowDataTable = ({
 	const navToRealTrans = useCallback(
 		(record: ImportRow) => {
 			if (record.status === "merged" && record.transaction_id != null) {
-				navigate(`/transaction/${record.transaction_id}`);
+				navigate(`/transaction/${record.transaction_id}/show`);
 			}
 		},
 		[navigate],
@@ -120,7 +120,9 @@ export const ImportRowDataTable = ({
 
 			<DataTable.Col
 				// TODO this should only be in rtl
-				cellClassName={cn("text-right w-full md:w-auto", navCellClass)}
+				cellClassName={(record: ImportRow) =>
+					cn("text-right w-full md:w-auto ", navCellClass(record))
+				}
 				onCellClick={navToRealTrans}
 				mobileHideLabel
 				className="col-span-2 md:col-span-1"

@@ -15,7 +15,7 @@ export function ImportRowTransactionTypeCol<
 	return (
 		<DataTable.Col
 			{...props}
-			label="Provider"
+			label="Type"
 			render={(record: ImportRow) => {
 				if (record.max_sync_table_id) {
 					return <TransactionTypeBadge typeId={MAX_ID} />;
