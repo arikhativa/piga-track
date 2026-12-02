@@ -24,8 +24,10 @@ import { ImportRowSyncEmpty } from "../importRowSync/ImportRowSyncEmpty";
 
 export const ImportRowDataTable = ({
 	allowHideRows = false,
+	filterRows,
 }: {
 	allowHideRows?: boolean;
+	filterRows?: (row: ImportRow) => boolean;
 }) => {
 	// TODO: we might not need this
 	const { isSuccess, data: userProfile } = useProfile();
@@ -54,9 +56,13 @@ export const ImportRowDataTable = ({
 
 	if (!isSuccess) return <Spinner />;
 
+	const visibleRows = filterRows
+		? displayedRows?.filter(filterRows)
+		: displayedRows;
+
 	return (
 		<DataTable<ImportRow>
-			data={displayedRows}
+			data={visibleRows}
 			mobileCardHeaderDir="rtl"
 			mobileCardHeaderClassName="!pb-3 grid grid-cols-[1fr_auto_1fr] items-center justify-items-start gap-x-2 border-b *:[direction:ltr] [&>:last-child]:justify-self-end"
 			mobileCardFooterClassName="border-t !pt-2"
@@ -69,6 +75,7 @@ export const ImportRowDataTable = ({
 					<BulkActionButtons
 						profileId={userProfile.id}
 						allowHideRows={allowHideRows}
+						visibleRows={filterRows ? (visibleRows ?? []) : undefined}
 					/>
 				)
 			}
@@ -178,7 +185,6 @@ export const ImportRowDataTable = ({
 				mobileCardFooter
 				mobileHideLabel
 				label="Action"
-				// className="py-0"
 				headerClassName="md:flex md:items-center md:justify-center"
 				cellClassName={
 					isMobile

@@ -1,4 +1,4 @@
-import type { Profile, TransactionProject } from "@piga/db/types";
+import type { ImportRow, Profile, TransactionProject } from "@piga/db/types";
 import { Loader2 } from "lucide-react";
 import { useGetList, useListContext, useNotify, useRefresh } from "ra-core";
 import { useState } from "react";
@@ -12,9 +12,11 @@ import { importRowAction } from "#/lib/importer/importRowAction";
 export function BulkActionButtons({
 	profileId,
 	allowHideRows = false,
+	visibleRows,
 }: {
 	profileId: Profile["id"];
 	allowHideRows?: boolean;
+	visibleRows?: ImportRow[];
 }) {
 	const notify = useNotify();
 	const refresh = useRefresh();
@@ -43,7 +45,7 @@ export function BulkActionButtons({
 
 	const selectedIdSet = new Set(selectedIds.map(Number));
 
-	const selectedRows = Object.values(data ?? {}).filter((row) =>
+	const selectedRows = (visibleRows ?? data ?? []).filter((row) =>
 		selectedIdSet.has(Number(row.id)),
 	);
 
@@ -188,7 +190,7 @@ export function BulkActionButtons({
 
 	return (
 		<div className="flex gap-4">
-			<SelectAllButton />
+			{visibleRows === undefined ? <SelectAllButton /> : null}
 
 			{(canSetCategory || canSetProject) && (
 				<>
