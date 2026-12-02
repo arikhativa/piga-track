@@ -108,6 +108,7 @@ export function DataTable<RecordType extends RaRecord = RaRecord>(
 		children,
 		className,
 		rowClassName,
+		rowInert,
 		mobileCardHeaderClassName,
 		mobileCardHeaderDir,
 		mobileCardContentClassName,
@@ -145,6 +146,7 @@ export function DataTable<RecordType extends RaRecord = RaRecord>(
 						)}
 						<DataTableBody<RecordType>
 													rowClassName={rowClassName}
+																					rowInert={rowInert}
 													mobileCardHeaderClassName={mobileCardHeaderClassName}
 																										mobileCardHeaderDir={mobileCardHeaderDir}
 													mobileCardContentClassName={mobileCardContentClassName}
@@ -220,26 +222,49 @@ const DataTableHead = ({ children }: { children: ReactNode }) => {
 const DataTableBody = <RecordType extends RaRecord = RaRecord>({
 	children,
 	rowClassName,
+	rowInert,
 	...sectionClassNames
 }: MobileCardSectionClassNames & {
 	children: ReactNode;
 	rowClassName?: (record: RecordType) => string | undefined;
+	rowInert?: (record: RecordType) => boolean;
 }) => {
 	const mobileCards = useContext(DataTableMobileContext);
 	const Body = mobileCards ? "div" : TableBody;
 	const data = useDataTableDataContext();
 	return (
 		<Body className={mobileCards ? "flex min-w-0 flex-col gap-6 pb-3" : undefined}>
-			{data?.map((record, rowIndex) => (
-				<RecordContextProvider
-					value={record}
-					key={record.id ?? `row${rowIndex}`}
-				>
-					<DataTableRow className={rowClassName?.(record)} {...sectionClassNames}>
+			{data?.map((record, rowIndex) => {
+				const inert = rowInert?.(record);
+				const row = (
+					<DataTableRow
+						className={rowClassName?.(record)}
+						inert={inert}
+						{...sectionClassNames}
+					>
 						{children}
 					</DataTableRow>
-				</RecordContextProvider>
-			))}
+				);
+				return (
+					<RecordContextProvider
+						value={record}
+						key={record.id ?? `row${rowIndex}`}
+					>
+						{mobileCards && rowInert ? (
+							<div
+								className={cn(
+									"grid min-h-0 grid-rows-[1fr] [--card-exit-gap:calc(var(--spacing)*6)] only-child:[--card-exit-gap:0px]",
+									inert && "motion-safe:animate-data-table-card-collapse",
+								)}
+							>
+								<div className="min-h-0 min-w-0">{row}</div>
+							</div>
+						) : (
+							row
+						)}
+					</RecordContextProvider>
+				);
+			})}
 		</Body>
 	);
 };
@@ -247,6 +272,7 @@ const DataTableBody = <RecordType extends RaRecord = RaRecord>({
 const DataTableRow = ({
 	children,
 	className,
+	inert,
 	mobileCardHeaderClassName,
 	mobileCardHeaderDir,
 	mobileCardContentClassName,
@@ -254,6 +280,7 @@ const DataTableRow = ({
 }: MobileCardSectionClassNames & {
 	children: ReactNode;
 	className?: string;
+	inert?: boolean;
 }) => {
 	const mobileCards = useContext(DataTableMobileContext);
 	const Row = mobileCards ? Card : TableRow;
@@ -308,6 +335,7 @@ const DataTableRow = ({
 	return (
 		<Row
 			key={record.id}
+			inert={inert}
 			onClick={handleClick}
 			className={cn(
 				mobileCards && "w-full min-w-0 gap-2",
@@ -371,6 +399,7 @@ export interface DataTableProps<RecordType extends RaRecord = RaRecord>
 	children: ReactNode;
 	className?: string;
 	rowClassName?: (record: RecordType) => string | undefined;
+	rowInert?: (record: RecordType) => boolean;
 	bulkActionButtons?: ReactNode;
 	bulkActionsToolbar?: ReactNode;
 }

@@ -2,7 +2,7 @@ import type { ImportRow } from "@piga/db/types";
 import { cn } from "cn";
 import { capitalize } from "lodash";
 import { useNavigate } from "ra-core";
-import { useCallback, useState } from "react";
+import { useCallback } from "react";
 import { Spinner } from "#/components/admin/spinner";
 import { DataTableAmount } from "#/components/custom-ui/DataTableAmount";
 import { ImportRowTransactionTypeCol } from "#/components/custom-ui/ImportRowTransactionTypeCol";
@@ -14,7 +14,8 @@ import { BulkActionButtons } from "#/routes/importBatch/BulkActionButtons";
 import { ImportRowCategory } from "#/routes/importBatch/ImportRowCategory";
 import { ImportRowProject } from "#/routes/importBatch/ImportRowProject";
 import { ImportRowSubCategory } from "#/routes/importBatch/ImportRowSubCategory";
-import { useOptimisticMerge } from "#/routes/importBatch/use-optimistic-merge";
+import { useImportRowCardExits } from "#/routes/importBatch/use-import-row-card-exits";
+import { useOptimisticRowActions } from "#/routes/importBatch/use-optimistic-row-actions";
 import { ImportRowAction } from "#/routes/importRow/ImportRowAction";
 import { ImportRowStatusAlert } from "#/routes/importRow/ImportRowStatusAlert";
 import { ProfileFullName } from "#/routes/profile/ProfileFullName";
@@ -35,9 +36,15 @@ export const ImportRowDataTable = ({
 
 	const navigate = useNavigate();
 
-	const [hidingRowId, setHidingRowId] = useState<number | null>(null);
-	const { displayedRows, optimisticMerges, hasOptimisticMerges, mergeRow } =
-		useOptimisticMerge(userProfile?.id);
+	const { displayedRows, updates, actOnRow } = useOptimisticRowActions(
+		userProfile?.id,
+	);
+	const animateCards = isMobile && !!filterRows;
+	const exits = useImportRowCardExits(
+		displayedRows,
+		animateCards ? filterRows : undefined,
+		updates,
+	);
 
 	const navToRealTrans = useCallback(
 		(record: ImportRow) => {
@@ -59,17 +66,28 @@ export const ImportRowDataTable = ({
 	const visibleRows = filterRows
 		? displayedRows?.filter(filterRows)
 		: displayedRows;
+	const cardRows = exits.length ? [...(visibleRows ?? [])] : undefined;
+	const exitingDirections = new Map<number, "left" | "right">();
+	for (const { row, index, direction } of exits) {
+		if (!cardRows || cardRows.some(({ id }) => id === row.id)) continue;
+		exitingDirections.set(row.id, direction);
+		cardRows.splice(index, 0, row);
+	}
 
 	return (
 		<DataTable<ImportRow>
-			data={visibleRows}
+			data={cardRows ?? visibleRows}
+			className={animateCards ? "overflow-x-clip" : undefined}
+			rowInert={
+				animateCards ? (row) => exitingDirections.has(row.id) : undefined
+			}
 			mobileCardHeaderDir="rtl"
 			mobileCardHeaderClassName="!pb-3 grid grid-cols-[1fr_auto_1fr] items-center justify-items-start gap-x-2 border-b *:[direction:ltr] [&>:last-child]:justify-self-end"
 			mobileCardFooterClassName="border-t !pt-2"
 			mobileCardContentClassName="py-3 grid grid-cols-2"
 			empty={<ImportRowSyncEmpty />}
 			bulkActionButtons={
-				hasOptimisticMerges ? (
+				Object.keys(updates).length > 0 ? (
 					false
 				) : (
 					<BulkActionButtons
@@ -88,7 +106,15 @@ export const ImportRowDataTable = ({
 				if (isMobile) {
 					className += " pb-3 pt-3";
 				}
-				return className;
+				const direction = exitingDirections.get(row.id);
+				if (!direction) return className;
+				return cn(
+					className,
+					"motion-safe:animate-import-row-exit",
+					direction === "left"
+						? "[--row-exit-direction:-1]"
+						: "[--row-exit-direction:1]",
+				);
 			}}
 		>
 			<DataTable.Col mobileCardHeader mobileHideLabel label="Owner">
@@ -194,13 +220,10 @@ export const ImportRowDataTable = ({
 				render={(record: ImportRow) => (
 					<ImportRowAction
 						record={record}
-						profileId={userProfile.id}
 						isMobile={isMobile}
 						allowHideRows={allowHideRows}
-						isMerging={!!optimisticMerges[record.id]}
-						hidingRowId={hidingRowId}
-						setHidingRowId={setHidingRowId}
-						mergeRow={mergeRow}
+						isUpdating={!!updates[record.id]}
+						onAction={(action) => actOnRow(record, action)}
 					/>
 				)}
 			/>

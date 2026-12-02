@@ -4,6 +4,42 @@
 
 @custom-variant dark (&:is(.dark *));
 
+@theme {
+    --animate-import-row-exit: import-row-exit 340ms ease-in 350ms forwards;
+    --animate-data-table-card-collapse: data-table-card-collapse 240ms ease-out
+        650ms forwards;
+
+    @keyframes data-table-card-collapse {
+        from {
+            grid-template-rows: 1fr;
+            margin-block-end: 0;
+        }
+        to {
+            grid-template-rows: 0fr;
+            margin-block-end: calc(-1 * var(--card-exit-gap));
+        }
+    }
+
+    @keyframes import-row-exit {
+        0% {
+            transform: translateX(0) rotate(0) scale(1);
+            animation-timing-function: ease-out;
+        }
+        28% {
+            transform: translateX(calc(-10px * var(--row-exit-direction)))
+                rotate(calc(-2deg * var(--row-exit-direction))) scale(0.98);
+        }
+        65% {
+            opacity: 1;
+        }
+        100% {
+            transform: translateX(calc(110% * var(--row-exit-direction)))
+                rotate(calc(6deg * var(--row-exit-direction))) scale(0.94);
+            opacity: 0;
+        }
+    }
+}
+
 * {
     box-sizing: border-box;
 }

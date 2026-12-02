@@ -1,32 +1,27 @@
-import type { ImportRow, Profile } from "@piga/db/types";
+import type { ImportRow } from "@piga/db/types";
 import { cn } from "cn";
-import { useNavigate, useRefresh } from "ra-core";
+import { useNavigate } from "ra-core";
 import { Button } from "#/components/ui/button";
-import { importRowAction } from "#/lib/importer/importRowAction";
+import type { RowAction } from "#/routes/importBatch/use-optimistic-row-actions";
 
 interface ImportRowActionProps {
 	record: ImportRow;
-	profileId: Profile["id"];
+
 	isMobile: boolean;
 	allowHideRows: boolean;
-	isMerging: boolean;
-	hidingRowId: number | null;
-	setHidingRowId: (id: number | null) => void;
-	mergeRow: (record: ImportRow) => Promise<void>;
+	isUpdating: boolean;
+	onAction: (action: RowAction) => Promise<void>;
 }
 
 export function ImportRowAction({
 	record,
-	profileId,
+
 	isMobile,
 	allowHideRows,
-	isMerging,
-	hidingRowId,
-	setHidingRowId,
-	mergeRow,
+	isUpdating,
+	onAction,
 }: ImportRowActionProps) {
 	const navigate = useNavigate();
-	const refresh = useRefresh();
 
 	const isPending = record.status === "pending";
 	const matchId =
@@ -42,19 +37,8 @@ export function ImportRowAction({
 				variant="secondary"
 				title="Hide"
 				aria-label="Hide"
-				disabled={hidingRowId !== null || isMerging}
-				onClick={async () => {
-					try {
-						setHidingRowId(record.id);
-						await importRowAction({
-							action: "hide_rows",
-							import_row_ids: [record.id],
-						});
-						refresh();
-					} finally {
-						setHidingRowId(null);
-					}
-				}}
+				disabled={isUpdating}
+				onClick={() => onAction("hide_rows")}
 			>
 				Hide
 			</Button>
@@ -69,7 +53,8 @@ export function ImportRowAction({
 					className={buttonClassName}
 					variant="green"
 					title="Approve"
-					onClick={() => mergeRow(record)}
+					disabled={isUpdating}
+					onClick={() => onAction("merge")}
 				>
 					Approve
 				</Button>
@@ -80,15 +65,8 @@ export function ImportRowAction({
 					variant="pink"
 					className={buttonClassName}
 					title="Drop"
-					onClick={async () => {
-						await importRowAction({
-							profileId: profileId,
-							import_row_ids: [Number(record.id)],
-							action: "set_status",
-							value: "dropped",
-						});
-						refresh();
-					}}
+					disabled={isUpdating}
+					onClick={() => onAction("drop")}
 				>
 					Drop
 				</Button>
@@ -118,17 +96,9 @@ export function ImportRowAction({
 					size="sm"
 					variant="secondary"
 					className={buttonClassName}
-					title={isMerging ? "Saving merge…" : "Restore"}
-					aria-label={isMerging ? "Saving merge" : "Restore"}
-					disabled={isMerging}
-					onClick={async () => {
-						await importRowAction({
-							profileId: profileId,
-							import_row_ids: [Number(record.id)],
-							action: "undo",
-						});
-						refresh();
-					}}
+					title={isUpdating ? "Saving change…" : "Restore"}
+					disabled={isUpdating}
+					onClick={() => onAction("undo")}
 				>
 					Restore
 				</Button>
