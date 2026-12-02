@@ -39,11 +39,11 @@ export const ImportRowDataTable = ({
 	const { displayedRows, updates, actOnRow } = useOptimisticRowActions(
 		userProfile?.id,
 	);
-	const animateCards = isMobile && !!filterRows;
-	const exits = useImportRowCardExits(
+	const { visibleRows, tableProps } = useImportRowCardExits(
 		displayedRows,
-		animateCards ? filterRows : undefined,
+		filterRows,
 		updates,
+		isSuccess && isMobile,
 	);
 
 	const navToRealTrans = useCallback(
@@ -63,24 +63,9 @@ export const ImportRowDataTable = ({
 
 	if (!isSuccess) return <Spinner />;
 
-	const visibleRows = filterRows
-		? displayedRows?.filter(filterRows)
-		: displayedRows;
-	const cardRows = exits.length ? [...(visibleRows ?? [])] : undefined;
-	const exitingDirections = new Map<number, "left" | "right">();
-	for (const { row, index, direction } of exits) {
-		if (!cardRows || cardRows.some(({ id }) => id === row.id)) continue;
-		exitingDirections.set(row.id, direction);
-		cardRows.splice(index, 0, row);
-	}
-
 	return (
 		<DataTable<ImportRow>
-			data={cardRows ?? visibleRows}
-			className={animateCards ? "overflow-x-clip" : undefined}
-			rowInert={
-				animateCards ? (row) => exitingDirections.has(row.id) : undefined
-			}
+			{...tableProps}
 			mobileCardHeaderDir="rtl"
 			mobileCardHeaderClassName="!pb-3 grid grid-cols-[1fr_auto_1fr] items-center justify-items-start gap-x-2 border-b *:[direction:ltr] [&>:last-child]:justify-self-end"
 			mobileCardFooterClassName="border-t !pt-2"
@@ -97,25 +82,13 @@ export const ImportRowDataTable = ({
 					/>
 				)
 			}
-			rowClassName={(row) => {
-				let className = "cursor-default";
-
-				if (row.status === "dropped") {
-					className += " text-muted-foreground/30";
-				}
-				if (isMobile) {
-					className += " pb-3 pt-3";
-				}
-				const direction = exitingDirections.get(row.id);
-				if (!direction) return className;
-				return cn(
-					className,
-					"motion-safe:animate-import-row-exit",
-					direction === "left"
-						? "[--row-exit-direction:-1]"
-						: "[--row-exit-direction:1]",
-				);
-			}}
+			rowClassName={(row) =>
+				cn(
+					"cursor-default",
+					row.status === "dropped" && "text-muted-foreground/30",
+					isMobile && "py-3",
+				)
+			}
 		>
 			<DataTable.Col mobileCardHeader mobileHideLabel label="Owner">
 				<ProfileFullName />

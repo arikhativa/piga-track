@@ -78,10 +78,10 @@ export function useOptimisticRowActions(profileId: Profile["id"] | undefined) {
 		const { id } = row;
 		if (inFlight.current.has(id) || updates[id] || !profileId) return;
 		inFlight.current.add(id);
-		let patch = getPatch(row, action);
+		const optimisticPatch = getPatch(row, action);
 		setUpdates((current) => ({
 			...current,
-			[id]: { patch, confirmed: false },
+			[id]: { patch: optimisticPatch, confirmed: false },
 		}));
 
 		try {
@@ -92,6 +92,7 @@ export function useOptimisticRowActions(profileId: Profile["id"] | undefined) {
 					? { action: "set_status", value: "dropped" }
 					: { action }),
 			});
+			let patch = optimisticPatch;
 			if (action === "merge") {
 				const transactionId = response.data.rows[0]?.id;
 				if (response.data.action !== "merge" || transactionId == null) {
@@ -101,7 +102,7 @@ export function useOptimisticRowActions(profileId: Profile["id"] | undefined) {
 			}
 			setUpdates((current) => ({
 				...current,
-				[id]: { patch: { ...patch }, confirmed: true },
+				[id]: { patch, confirmed: true },
 			}));
 		} catch {
 			setUpdates((current) => {

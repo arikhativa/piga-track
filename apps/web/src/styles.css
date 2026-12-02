@@ -4,39 +4,60 @@
 
 @custom-variant dark (&:is(.dark *));
 
-@theme {
-    --animate-import-row-exit: import-row-exit 340ms ease-in 350ms forwards;
-    --animate-data-table-card-collapse: data-table-card-collapse 240ms ease-out
-        650ms forwards;
+.import-row-card[data-exit-direction] {
+    --row-exit-direction: 1;
+    --card-exit-gap: var(--data-table-card-gap);
+    animation: import-row-card-collapse 240ms ease-out 650ms forwards;
+}
 
-    @keyframes data-table-card-collapse {
-        from {
-            grid-template-rows: 1fr;
-            margin-block-end: 0;
-        }
-        to {
-            grid-template-rows: 0fr;
-            margin-block-end: calc(-1 * var(--card-exit-gap));
-        }
+.import-row-card[data-exit-direction="left"] {
+    --row-exit-direction: -1;
+}
+
+.import-row-card[data-exit-direction]:only-child {
+    --card-exit-gap: 0px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .import-row-card[data-exit-direction] > div {
+        animation: import-row-card-slide 340ms ease-in 350ms forwards;
     }
+}
 
-    @keyframes import-row-exit {
-        0% {
-            transform: translateX(0) rotate(0) scale(1);
-            animation-timing-function: ease-out;
-        }
-        28% {
-            transform: translateX(calc(-10px * var(--row-exit-direction)))
-                rotate(calc(-2deg * var(--row-exit-direction))) scale(0.98);
-        }
-        65% {
-            opacity: 1;
-        }
-        100% {
-            transform: translateX(calc(110% * var(--row-exit-direction)))
-                rotate(calc(6deg * var(--row-exit-direction))) scale(0.94);
-            opacity: 0;
-        }
+@media (prefers-reduced-motion: reduce) {
+    .import-row-card[data-exit-direction] {
+        /* Keep the completion event without visible motion. */
+        animation: import-row-card-collapse 1ms step-end forwards;
+    }
+}
+
+@keyframes import-row-card-collapse {
+    from {
+        grid-template-rows: 1fr;
+        margin-block-end: 0;
+    }
+    to {
+        grid-template-rows: 0fr;
+        margin-block-end: calc(-1 * var(--card-exit-gap));
+    }
+}
+
+@keyframes import-row-card-slide {
+    0% {
+        transform: translateX(0) rotate(0) scale(1);
+        animation-timing-function: ease-out;
+    }
+    28% {
+        transform: translateX(calc(-10px * var(--row-exit-direction)))
+            rotate(calc(-2deg * var(--row-exit-direction))) scale(0.98);
+    }
+    65% {
+        opacity: 1;
+    }
+    100% {
+        transform: translateX(calc(110% * var(--row-exit-direction)))
+            rotate(calc(6deg * var(--row-exit-direction))) scale(0.94);
+        opacity: 0;
     }
 }
 
