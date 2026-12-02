@@ -393,6 +393,13 @@
       "when": 1795605725383,
       "tag": "0055_static-transaction-type",
       "breakpoints": true
+    },
+    {
+      "idx": 56,
+      "version": "7",
+      "when": 1796199670679,
+      "tag": "0056_curly_sunspot",
+      "breakpoints": true
     }
   ]
 }

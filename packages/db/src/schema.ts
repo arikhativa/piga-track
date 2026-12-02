@@ -94,9 +94,6 @@ export const transactionCategory = pgTable(
 			(): AnyPgColumn => transactionCategory.id,
 			{ onDelete: "restrict" },
 		),
-
-		is_income: boolean("is_income").default(false).notNull(),
-		is_expense: boolean("is_expense").default(true).notNull(),
 	},
 	(table) => [
 		uniqueIndex("transaction_category_parent_value_unique")
