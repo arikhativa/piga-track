@@ -28,13 +28,18 @@ export function ImportRowAction({
 	const navigate = useNavigate();
 	const refresh = useRefresh();
 
+	const isPending = record.status === "pending";
+	const matchId =
+		record.status === "duplicates" ? record.duplicate_transaction_id : null;
+	const buttonClassName = cn("border-border", isMobile && "flex-1");
+
 	const hideButton =
-		allowHideRows && record.status !== "pending" ? (
+		allowHideRows && !isPending ? (
 			<Button
 				type="button"
 				size="sm"
-				className={cn("border-border", isMobile && "flex-1")}
-				variant={"secondary"}
+				className={buttonClassName}
+				variant="secondary"
 				title="Hide"
 				aria-label="Hide"
 				disabled={hidingRowId !== null || isMerging}
@@ -55,14 +60,14 @@ export function ImportRowAction({
 			</Button>
 		) : null;
 
-	if (record.status === "duplicates" && record.duplicate_transaction_id) {
+	if (isPending || matchId) {
 		return (
 			<>
 				<Button
 					type="button"
 					size="sm"
-					className={cn("border-border", isMobile && "flex-1")}
-					variant={"secondary"}
+					className={buttonClassName}
+					variant="green"
 					title="Approve"
 					onClick={() => mergeRow(record)}
 				>
@@ -72,8 +77,8 @@ export function ImportRowAction({
 				<Button
 					type="button"
 					size="sm"
-					variant={"pink"}
-					className={cn("border-border", isMobile && "flex-1")}
+					variant="pink"
+					className={buttonClassName}
 					title="Drop"
 					onClick={async () => {
 						await importRowAction({
@@ -88,56 +93,19 @@ export function ImportRowAction({
 					Drop
 				</Button>
 
-				<Button
-					type="button"
-					size="sm"
-					variant={"purple"}
-					className={cn("border-border", isMobile && "flex-1")}
-					title="View Match"
-					onClick={() =>
-						navigate(`/transaction/${record.duplicate_transaction_id}`)
-					}
-				>
-					View Match
-				</Button>
+				{matchId ? (
+					<Button
+						type="button"
+						size="sm"
+						variant="purple"
+						className={buttonClassName}
+						title="View Match"
+						onClick={() => navigate(`/transaction/${matchId}`)}
+					>
+						View Match
+					</Button>
+				) : null}
 				{hideButton}
-			</>
-		);
-	}
-
-	if (record.status === "pending") {
-		return (
-			<>
-				<Button
-					type="button"
-					variant={"secondary"}
-					size="sm"
-					className={cn("border-border", isMobile && "flex-1")}
-					title="Approve"
-					aria-label="Approve"
-					onClick={() => mergeRow(record)}
-				>
-					Approve
-				</Button>
-
-				<Button
-					type="button"
-					size="sm"
-					variant={"pink"}
-					className={cn("border-border", isMobile && "flex-1")}
-					onClick={async () => {
-						await importRowAction({
-							profileId: profileId,
-							import_row_ids: [Number(record.id)],
-							action: "set_status",
-							value: "dropped",
-						});
-
-						refresh();
-					}}
-				>
-					Drop
-				</Button>
 			</>
 		);
 	}
@@ -148,8 +116,8 @@ export function ImportRowAction({
 				<Button
 					type="button"
 					size="sm"
-					variant={"secondary"}
-					className={cn("border-border", isMobile && "flex-1")}
+					variant="secondary"
+					className={buttonClassName}
 					title={isMerging ? "Saving merge…" : "Restore"}
 					aria-label={isMerging ? "Saving merge" : "Restore"}
 					disabled={isMerging}

@@ -119,7 +119,7 @@ export const AutoSyncConfForm = () => {
 					label="MAX password"
 					type="password"
 					autoComplete="new-password"
-					helperText="Leave blank to keep the existing password."
+					placeholder={configured ? "********" : undefined}
 				/>
 			)}
 			<BooleanInput source="is_enabled" label="Enabled" />
