@@ -5,8 +5,6 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
 	type ChartConfig,
 	ChartContainer,
-	ChartLegend,
-	ChartLegendContent,
 	ChartTooltip,
 	ChartTooltipContent,
 } from "@/components/ui/chart";
@@ -115,7 +113,7 @@ export function PieChartCard({
 				{icon}
 			</CardHeader>
 
-			<CardContent className="flex-1 pb-0">
+			<CardContent className="flex-1">
 				<ChartContainer
 					ref={chartRef}
 					config={chartConfig}
@@ -138,34 +136,30 @@ export function PieChartCard({
 						/>
 
 						<Pie
+							isAnimationActive={false}
 							data={chartData}
 							dataKey="value"
 							outerRadius="65%"
-							label={({ payload, ...props }) => (
+							nameKey="name"
+							label={({ payload, x, y, textAnchor }) => (
 								<text
-									className="text-md"
-									cx={props.cx}
-									cy={props.cy}
-									x={props.x}
-									y={props.y}
-									textAnchor={props.textAnchor}
-									dominantBaseline={props.dominantBaseline}
+									x={x}
+									y={y}
+									textAnchor={textAnchor}
+									dominantBaseline="central"
 									fill="var(--foreground)"
+									className="text-sm tabular-nums"
 								>
-									{payload.value.toLocaleString("he-IL", {
-										maximumFractionDigits: 0,
-									})}
+									<tspan x={x}>
+										{payload.value.toLocaleString("he-IL", {
+											maximumFractionDigits: 0,
+										})}
+									</tspan>
+									<tspan x={x} dy="1.4em" className="text-xs">
+										{payload.name}
+									</tspan>
 								</text>
 							)}
-							nameKey="name"
-						/>
-						<ChartLegend
-							content={
-								<ChartLegendContent
-									nameKey="colorKey"
-									className="flex-wrap gap-2"
-								/>
-							}
 						/>
 					</PieChart>
 				</ChartContainer>
