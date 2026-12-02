@@ -2,7 +2,7 @@ import type { TransactionCategory } from "@piga/db/types";
 import { useListContext } from "ra-core";
 import { useEffect, useMemo } from "react";
 import { Spinner } from "#/components/admin/spinner";
-import { BooleanField, DataTable, List } from "@/components/admin";
+import { DataTable, List } from "@/components/admin";
 
 type CategoryRow = TransactionCategory & { depth: number };
 
@@ -71,20 +71,6 @@ function CategoryTable() {
 						{record.value}
 					</span>
 				)}
-			/>
-			<DataTable.Col
-				source="is_expense"
-				disableSort
-				render={(record) =>
-					record.parent_id == null ? <BooleanField source="is_expense" /> : null
-				}
-			/>
-			<DataTable.Col
-				source="is_income"
-				disableSort
-				render={(record) =>
-					record.parent_id == null ? <BooleanField source="is_income" /> : null
-				}
 			/>
 		</DataTable>
 	);

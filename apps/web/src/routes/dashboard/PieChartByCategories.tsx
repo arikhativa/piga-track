@@ -19,10 +19,19 @@ export function PieChartByCategories({
 
 	const categories =
 		type === "income" ? data.incomeCategories : data.expenseCategories;
+	const categoryLabels = new Set(categories.map(({ category }) => category));
 	const chartData = new Map<string, number>();
 
-	for (const { category, amount } of categories) {
-		chartData.set(category, (chartData.get(category) ?? 0) + amount);
+	for (const { category, categoryId, amount } of categories) {
+		let label = category;
+		if (chartData.has(label)) {
+			label = `${category} (${categoryId})`;
+			let suffix = 2;
+			while (categoryLabels.has(label) || chartData.has(label)) {
+				label = `${category} (${categoryId}, ${suffix++})`;
+			}
+		}
+		chartData.set(label, amount);
 	}
 
 	return (

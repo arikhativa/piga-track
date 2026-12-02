@@ -1,26 +1,13 @@
 import type { TransactionCategory } from "@piga/db/types";
 import { useRecordContext } from "ra-core";
-import { useWatch } from "react-hook-form";
+
 import { categoryOptionText } from "#/lib/form/categoryOptionText";
 import {
-	BooleanInput,
 	ReferenceInput,
 	SelectInput,
 	SimpleForm,
 	TextInput,
 } from "@/components/admin";
-
-function CategoryTypeInputs() {
-	const parentId = useWatch({ name: "parent_id" });
-	if (parentId != null && parentId !== "") return null;
-
-	return (
-		<>
-			<BooleanInput source="is_income" />
-			<BooleanInput source="is_expense" />
-		</>
-	);
-}
 
 export function CategoryForm() {
 	const record = useRecordContext<TransactionCategory>();
@@ -45,7 +32,6 @@ export function CategoryForm() {
 					}
 				/>
 			</ReferenceInput>
-			<CategoryTypeInputs />
 		</SimpleForm>
 	);
 }

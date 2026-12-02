@@ -8,7 +8,7 @@ export function BarChartSection({ dateRange }: { dateRange: DateRange }) {
 	const { data, isSuccess } = useDashboardData(dateRange);
 	const navigate = useNavigate();
 
-	const handleBarClick = (month: string, type: "income" | "expenses") => {
+	const handleBarClick = (month: string) => {
 		const [year, monthNumber] = month.split("-").map(Number);
 		const monthString = String(monthNumber).padStart(2, "0");
 		const from = `${year}-${monthString}-01`;
@@ -18,12 +18,10 @@ export function BarChartSection({ dateRange }: { dateRange: DateRange }) {
 		const filter = {
 			"transaction_at@gte": from,
 			"transaction_at@lte": to,
-			amountType: type === "expenses" ? "negative" : "positive",
 		};
 		const displayedFilters = {
 			"transaction_at@gte": true,
 			"transaction_at@lte": true,
-			amountType: true,
 		};
 		const params = new URLSearchParams({
 			displayedFilters: JSON.stringify(displayedFilters),

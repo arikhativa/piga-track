@@ -44,28 +44,26 @@ async function seedCategoryTree() {
 		.set({
 			value: "אוכל לבית ופארם",
 			parent_id: null,
-			is_income: false,
-			is_expense: true,
 		})
 		.where(eq(transactionCategory.id, 1));
 
 	await db
 		.insert(transactionCategory)
 		.values([
-			{ id: 1, value: "אוכל לבית ופארם", is_income: false, is_expense: true },
-			{ id: 2, value: "בילויים", is_income: false, is_expense: true },
-			{ id: 4, value: "בריאות", is_income: false, is_expense: true },
-			{ id: 5, value: "חשבונות", is_income: false, is_expense: true },
-			{ id: 6, value: "רכב", is_income: false, is_expense: true },
-			{ id: 7, value: "תחבצ", is_income: false, is_expense: true },
-			{ id: 8, value: "תחזוקת בית", is_income: false, is_expense: true },
-			{ id: 9, value: "קפה, מסעדות וברים", is_income: false, is_expense: true },
-			{ id: 10, value: "טיפוח ופנאי", is_income: false, is_expense: true },
-			{ id: 11, value: "קניות", is_income: false, is_expense: true },
-			{ id: 12, value: "מתנות", is_income: true, is_expense: true },
-			{ id: 13, value: "שונות", is_income: false, is_expense: true },
-			{ id: 14, value: "משכורת", is_income: true, is_expense: false },
-			{ id: 15, value: "שכר דירה", is_income: true, is_expense: true },
+			{ id: 1, value: "אוכל לבית ופארם" },
+			{ id: 2, value: "בילויים" },
+			{ id: 4, value: "בריאות" },
+			{ id: 5, value: "חשבונות" },
+			{ id: 6, value: "רכב" },
+			{ id: 7, value: "תחבצ" },
+			{ id: 8, value: "תחזוקת בית" },
+			{ id: 9, value: "קפה, מסעדות וברים" },
+			{ id: 10, value: "טיפוח ופנאי" },
+			{ id: 11, value: "קניות" },
+			{ id: 12, value: "מתנות" },
+			{ id: 13, value: "שונות" },
+			{ id: 14, value: "משכורת" },
+			{ id: 15, value: "שכר דירה" },
 		])
 		.onConflictDoNothing();
 
@@ -92,8 +90,6 @@ async function seedCategoryTree() {
 		(subcategories[category.value] ?? []).map((value) => ({
 			value,
 			parent_id: category.id,
-			is_income: category.is_income,
-			is_expense: category.is_expense,
 		})),
 	);
 
@@ -107,8 +103,6 @@ async function seedTransactions() {
 		.select({
 			id: transactionCategory.id,
 			parentId: transactionCategory.parent_id,
-			isIncome: transactionCategory.is_income,
-			isExpense: transactionCategory.is_expense,
 		})
 		.from(transactionCategory);
 	const categories = allCategories.filter(
@@ -125,17 +119,7 @@ async function seedTransactions() {
 				? subcategories[randomInt(0, subcategories.length)]
 				: null;
 
-		let isPositive: boolean;
-
-		if (category.isIncome && category.isExpense) {
-			isPositive = randomInt(0, 2) === 1;
-		} else if (category.isIncome) {
-			isPositive = randomInt(0, 100) < 95;
-		} else if (category.isExpense) {
-			isPositive = randomInt(0, 100) < 5;
-		} else {
-			isPositive = randomInt(0, 2) === 1;
-		}
+		const isPositive = randomInt(0, 2) === 1;
 
 		const transactionAt = new Date(
 			Date.now() - randomInt(0, 90 * 24 * 60 * 60 * 1000),

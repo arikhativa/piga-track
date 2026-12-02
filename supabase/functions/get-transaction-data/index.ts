@@ -62,53 +62,13 @@ Deno.serve(async (req) => {
 
 		const bucketExpression =
 			bucket === "calendar_month"
-				? sql`
-				date_trunc(
-					'month',
-					${transaction.transaction_at}
-				)
-			`
-				: sql`null`;
+				? sql<string>`to_char(date_trunc('month', ${transaction.transaction_at}), 'YYYY-MM')`
+				: sql<string>`'total'::text`;
 
 		const rows = await db
 			.select({
 				bucket: bucketExpression,
-
-				isIncome: transactionCategory.is_income,
-				isExpense: transactionCategory.is_expense,
-
-				total: sql<string>`
-					coalesce(
-						sum(${transaction.amount_nis}),
-						0
-					)
-				`,
-
-				income: sql<string>`
-					coalesce(
-						sum(
-							case
-								when ${transaction.amount_nis} > 0
-								then ${transaction.amount_nis}
-								else 0
-							end
-						),
-						0
-					)
-				`,
-
-				expense: sql<string>`
-					coalesce(
-						sum(
-							case
-								when ${transaction.amount_nis} < 0
-								then ${transaction.amount_nis}
-								else 0
-							end
-						),
-						0
-					)
-				`,
+				total: sql<string>`coalesce(sum(${transaction.amount_nis}), 0)`,
 			})
 			.from(transaction)
 			.innerJoin(
@@ -116,68 +76,31 @@ Deno.serve(async (req) => {
 				eq(transaction.category_id, transactionCategory.id),
 			)
 			.where(and(...conditions))
-			.groupBy(
-				bucketExpression,
-				transactionCategory.is_income,
-				transactionCategory.is_expense,
-			)
+			.groupBy(bucketExpression, transactionCategory.id)
 			.orderBy(bucketExpression);
 
-		const buckets = rows.flatMap((row) => {
-			const bucketName =
-				row.bucket === null
-					? "total"
-					: row.bucket instanceof Date
-						? row.bucket.toISOString().slice(0, 7)
-						: String(row.bucket);
+		const totalsByBucket = new Map<
+			string,
+			{ income: number; expense: number }
+		>();
 
-			const total = Number(row.total);
-			const income = Number(row.income);
-			const expense = Number(row.expense);
+		for (const { bucket, total } of rows) {
+			const amount = Number(total);
+			if (amount === 0) continue;
 
-			// Category can represent both income and expense.
-			if (row.isIncome && row.isExpense) {
-				const result = [];
+			const current = totalsByBucket.get(bucket) ?? { income: 0, expense: 0 };
+			if (amount > 0) current.income += amount;
+			else if (amount < 0) current.expense += amount;
+			totalsByBucket.set(bucket, current);
+		}
 
-				if (income !== 0) {
-					result.push({
-						bucket: bucketName,
-						amount: income,
-						type: "income" as const,
-					});
-				}
+		const buckets: TransactionDataResponse["buckets"] = [];
 
-				if (expense !== 0) {
-					result.push({
-						bucket: bucketName,
-						amount: expense,
-						type: "expense" as const,
-					});
-				}
-
-				return result;
-			}
-
-			// Income-only category.
-			if (row.isIncome) {
-				return [
-					{
-						bucket: bucketName,
-						amount: total,
-						type: "income" as const,
-					},
-				];
-			}
-
-			// Expense-only category.
-			return [
-				{
-					bucket: bucketName,
-					amount: total,
-					type: "expense" as const,
-				},
-			];
-		});
+		for (const [bucket, { income, expense }] of totalsByBucket) {
+			if (income > 0) buckets.push({ bucket, amount: income, type: "income" });
+			if (expense < 0)
+				buckets.push({ bucket, amount: expense, type: "expense" });
+		}
 
 		const response: TransactionDataResponse = {
 			total: buckets.reduce((sum, bucket) => sum + bucket.amount, 0),

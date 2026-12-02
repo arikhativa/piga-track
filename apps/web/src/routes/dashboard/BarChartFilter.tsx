@@ -163,7 +163,7 @@ export function BarChartFilter({ dateRange }: BarChartFilterProps) {
 			/>
 
 			{isMultiple ? (
-				<BarChartMultiple data={multipleData} />
+				<BarChartMultiple data={multipleData} onBarClick={handleBarClick} />
 			) : (
 				<BarChartSingle
 					data={singleData}

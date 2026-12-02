@@ -41,40 +41,7 @@ Deno.serve(async (req) => {
 			.select({
 				categoryId,
 				category,
-				isIncome: transactionCategory.is_income,
-				isExpense: transactionCategory.is_expense,
-
-				// Used for income-only / expense-only categories.
-				total: sql<string>`
-					coalesce(sum(${transaction.amount_nis}), 0)
-				`,
-
-				// Used for categories that are both.
-				positive: sql<string>`
-					coalesce(
-						sum(
-							case
-								when ${transaction.amount_nis} > 0
-								then ${transaction.amount_nis}
-								else 0
-							end
-						),
-						0
-					)
-				`,
-
-				negative: sql<string>`
-					coalesce(
-						sum(
-							case
-								when ${transaction.amount_nis} < 0
-								then ${transaction.amount_nis}
-								else 0
-							end
-						),
-						0
-					)
-				`,
+				total: sql<string>`coalesce(sum(${transaction.amount_nis}), 0)`,
 			})
 			.from(transaction)
 			.innerJoin(
@@ -94,12 +61,7 @@ Deno.serve(async (req) => {
 					lt(transaction.transaction_at, new Date(to)),
 				),
 			)
-			.groupBy(
-				categoryId,
-				category,
-				transactionCategory.is_income,
-				transactionCategory.is_expense,
-			);
+			.groupBy(categoryId, category);
 
 		let income = 0;
 		let expenses = 0;
@@ -107,65 +69,14 @@ Deno.serve(async (req) => {
 		const incomeCategories: DashboardResponse["incomeCategories"] = [];
 		const expenseCategories: DashboardResponse["expenseCategories"] = [];
 
-		for (const row of rows) {
-			const total = Number(row.total);
-			const positive = Number(row.positive);
-			const negative = Number(row.negative);
-
-			// Both income + expense:
-			// split positive and negative transactions.
-			if (row.isIncome && row.isExpense) {
-				if (positive !== 0) {
-					income += positive;
-
-					incomeCategories.push({
-						categoryId: row.categoryId,
-						category: row.category,
-						isBoth: true,
-						amount: positive,
-					});
-				}
-
-				if (negative !== 0) {
-					expenses += negative;
-
-					expenseCategories.push({
-						categoryId: row.categoryId,
-						category: row.category,
-						isBoth: true,
-						amount: negative,
-					});
-				}
-
-				continue;
-			}
-
-			// Income only:
-			// sum all transactions.
-			if (row.isIncome) {
-				income += total;
-
-				if (total !== 0) {
-					incomeCategories.push({
-						categoryId: row.categoryId,
-						category: row.category,
-						amount: total,
-					});
-				}
-			}
-
-			// Expense only:
-			// sum all transactions.
-			if (row.isExpense) {
-				expenses += total;
-
-				if (total !== 0) {
-					expenseCategories.push({
-						categoryId: row.categoryId,
-						category: row.category,
-						amount: total,
-					});
-				}
+		for (const { categoryId, category, total } of rows) {
+			const amount = Number(total);
+			if (amount > 0) {
+				income += amount;
+				incomeCategories.push({ categoryId, category, amount });
+			} else if (amount < 0) {
+				expenses += amount;
+				expenseCategories.push({ categoryId, category, amount });
 			}
 		}
 
@@ -216,47 +127,12 @@ async function getMonthly(db: DB, inputDate: Date) {
 		Date.UTC(inputDate.getUTCFullYear(), inputDate.getUTCMonth() + 1, 1),
 	);
 
-	const transactionMonth = sql`
-		date_trunc('month', ${transaction.transaction_at})
-	`;
+	const transactionMonth = sql`date_trunc('month', ${transaction.transaction_at})`;
 
 	const monthlyRows = await db
 		.select({
 			month: sql<string>`to_char(${transactionMonth}, 'YYYY-MM')`,
-
-			categoryId: transactionCategory.id,
-			isIncome: transactionCategory.is_income,
-			isExpense: transactionCategory.is_expense,
-
-			total: sql<string>`
-				coalesce(sum(${transaction.amount_nis}), 0)
-			`,
-
-			positive: sql<string>`
-				coalesce(
-					sum(
-						case
-							when ${transaction.amount_nis} > 0
-							then ${transaction.amount_nis}
-							else 0
-						end
-					),
-					0
-				)
-			`,
-
-			negative: sql<string>`
-				coalesce(
-					sum(
-						case
-							when ${transaction.amount_nis} < 0
-							then ${transaction.amount_nis}
-							else 0
-						end
-					),
-					0
-				)
-			`,
+			total: sql<string>`coalesce(sum(${transaction.amount_nis}), 0)`,
 		})
 		.from(transaction)
 		.innerJoin(
@@ -269,51 +145,21 @@ async function getMonthly(db: DB, inputDate: Date) {
 				lt(transaction.transaction_at, to),
 			),
 		)
-		.groupBy(
-			transactionMonth,
-			transactionCategory.id,
-			transactionCategory.is_income,
-			transactionCategory.is_expense,
-		)
+		.groupBy(transactionMonth, transactionCategory.id)
 		.orderBy(transactionMonth);
 
 	const monthly = new Map<string, { income: number; expenses: number }>();
 
-	for (const row of monthlyRows) {
-		const current = monthly.get(row.month) ?? {
-			income: 0,
-			expenses: 0,
-		};
-
-		const total = Number(row.total);
-		const positive = Number(row.positive);
-		const negative = Number(row.negative);
-
-		// Both income + expense:
-		// split positive and negative.
-		if (row.isIncome && row.isExpense) {
-			current.income += positive;
-			current.expenses += negative;
-		}
-
-		// Income only:
-		// use the signed total.
-		if (row.isIncome && !row.isExpense) {
-			current.income += total;
-		}
-
-		// Expense only:
-		// use the signed total.
-		if (row.isExpense && !row.isIncome) {
-			current.expenses += total;
-		}
-
-		monthly.set(row.month, current);
+	for (const { month, total } of monthlyRows) {
+		const current = monthly.get(month) ?? { income: 0, expenses: 0 };
+		const amount = Number(total);
+		if (amount > 0) current.income += amount;
+		else if (amount < 0) current.expenses += amount;
+		monthly.set(month, current);
 	}
 
 	return [...monthly.entries()].map(([month, values]) => ({
 		month,
-		income: values.income,
-		expenses: values.expenses,
+		...values,
 	}));
 }
