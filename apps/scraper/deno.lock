@@ -478,6 +478,13 @@
     "dependencies": [
       "npm:israeli-bank-scrapers-core@6.13.1",
       "npm:puppeteer-core@24.40.0"
-    ]
+    ],
+    "packageJson": {
+      "dependencies": [
+        "npm:@types/deno@2.7.1",
+        "npm:israeli-bank-scrapers-core@6.13.1",
+        "npm:puppeteer-core@24.40.0"
+      ]
+    }
   }
 }

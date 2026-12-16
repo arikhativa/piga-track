@@ -12,7 +12,7 @@
 			"settings": {
 				"deno": {
 					"enable": true,
-					"enablePaths": ["./supabase/functions", "./apps/scraper"],
+					"enablePaths": ["./supabase/functions"],
 					"lint": true
 				}
 			}

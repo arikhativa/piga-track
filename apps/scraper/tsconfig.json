@@ -1,0 +1,17 @@
+{
+	"compilerOptions": {
+		"target": "ESNext",
+		"module": "NodeNext",
+		"allowImportingTsExtensions": true,
+		"strict": true,
+		"noEmit": true,
+		"skipLibCheck": true,
+		"types": ["deno", "node"],
+		"paths": {
+			"israeli-bank-scrapers-core/max": [
+				"./node_modules/israeli-bank-scrapers-core/lib/scrapers/max.d.ts"
+			]
+		}
+	},
+	"include": ["*.ts"]
+}

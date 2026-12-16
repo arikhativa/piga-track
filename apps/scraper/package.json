@@ -6,5 +6,10 @@
 		"dev": "deno task dev",
 		"start": "deno task start",
 		"check:ts": "deno check main.ts"
+	},
+	"devDependencies": {
+		"@types/deno": "2.7.1",
+		"israeli-bank-scrapers-core": "6.13.1",
+		"puppeteer-core": "24.40.0"
 	}
 }
