@@ -151,7 +151,7 @@ export function BarChartFilter({ dateRange }: BarChartFilterProps) {
 				className="max-w-lg"
 				choices={subCategories}
 				optionText="value"
-				emptyText="Sub category"
+				emptyText="Subcategory"
 				value={subCategoryId}
 				disabled={subCategories.length === 0}
 				isPending={isCategoriesPending}

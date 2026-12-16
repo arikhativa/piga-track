@@ -27,7 +27,6 @@ export function DataTableAmount<RecordType extends AmountRecord = AmountRecord>(
 	return (
 		<DataTable.Col
 			{...props}
-			className="md:max-w-24"
 			source={props.source ?? "amount"}
 			label={props.label ?? "Amount"}
 			render={(record) => {
@@ -65,7 +64,7 @@ export function DataTableAmount<RecordType extends AmountRecord = AmountRecord>(
 				}
 
 				return (
-					<div className="flex flex-col md:flex-row justify-center md:justify-between items-center gap-1 md:gap-4">
+					<div className="flex flex-col md:flex-row justify-center md:justify-between items-center gap-1 md:gap-2">
 						<Badge
 							className="rounded-sm font-semibold"
 							variant={Number(record.amount) < 0 ? "pink" : "green"}

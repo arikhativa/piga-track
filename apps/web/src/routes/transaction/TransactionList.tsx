@@ -59,7 +59,7 @@ const transactionFilters = [
 	<ChildCategorySelectInput
 		key="sub_category"
 		source="sub_category_id"
-		label="Sub category"
+		label="Subcategory"
 	/>,
 
 	<ReferenceInput

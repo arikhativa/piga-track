@@ -47,9 +47,7 @@ export function ImportRowSubCategory({ record }: { record: ImportRow }) {
 			choices={subCategories}
 			value={record.sub_category_id}
 			optionText="value"
-			emptyText={
-				record.category_id == null ? "Select a category first" : "Subcategory"
-			}
+			emptyText={"Subcategory"}
 			isPending={isPending}
 			onCreate={handleCreate}
 			onChange={handleChange}
