@@ -10,9 +10,5 @@
 		"moduleResolution": "bundler",
 		"allowImportingTsExtensions": true
 	},
-	"include": [
-		"**/*.ts",
-		"**/*.tsx",
-		"scrape-transactions/sources/max/browser/tes.js"
-	]
+	"include": ["**/*.ts", "**/*.tsx"]
 }
