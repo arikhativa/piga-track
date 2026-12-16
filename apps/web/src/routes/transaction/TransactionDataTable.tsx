@@ -18,7 +18,7 @@ export const TransactionDataTable = ({
 			/>
 			<DataTableAmount<Transaction> source="amount_nis" />
 
-			<DataTable.Col source="sub_category_id" label="Sub Category">
+			<DataTable.Col source="sub_category_id" label="Subcategory">
 				<ReferenceField
 					source="sub_category_id"
 					reference="transaction_category"
