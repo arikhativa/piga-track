@@ -1,0 +1,18 @@
+{
+	"compilerOptions": {
+		"target": "ESNext",
+		"module": "NodeNext",
+		"allowImportingTsExtensions": true,
+		"strict": true,
+		"noEmit": true,
+		"skipLibCheck": true,
+		"types": ["deno"]
+	},
+	"include": [
+		"src/browserSession.ts",
+		"src/interactiveMax.ts",
+		"src/supabase.ts",
+		"src/main.ts",
+		"src/mapping.ts"
+	]
+}

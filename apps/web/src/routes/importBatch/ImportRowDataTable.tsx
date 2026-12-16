@@ -90,9 +90,11 @@ export const ImportRowDataTable = ({
 				)
 			}
 		>
-			<DataTable.Col mobileCardHeader mobileHideLabel label="Owner">
-				<ProfileFullName />
-			</DataTable.Col>
+			{isMobile && (
+				<DataTable.Col mobileCardHeader mobileHideLabel label="Owner">
+					<ProfileFullName />
+				</DataTable.Col>
+			)}
 
 			<DataTableAmount<ImportRow>
 				mobileCardHeader
@@ -165,7 +167,7 @@ export const ImportRowDataTable = ({
 			></DataTable.Col>
 
 			<DataTable.Col
-				label="Sub Category"
+				label="Subcategory"
 				className="col-span-2 md:col-span-1"
 				render={(record: ImportRow) => {
 					return <ImportRowSubCategory record={record} />;

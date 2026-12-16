@@ -8,7 +8,6 @@ import { useIsMobile } from "#/hooks/use-mobile";
 import { List } from "@/components/admin";
 import { ImportRowDataTable } from "../importBatch/ImportRowDataTable";
 import { type ImportRowSyncTab, ImportRowSyncTabs } from "./ImportRowSyncTabs";
-import { RunAutoSyncButton } from "./RunAutoSyncButton";
 
 const visibilityCutoff = Date.parse(importRowVisibilityCutoff);
 const filters = {
@@ -31,12 +30,7 @@ export const ImportRowSyncList = () => {
 			cardOnMobile
 			pagination={!isMobile}
 			title={""}
-			actions={
-				<div className="flex w-full flex-wrap items-center justify-between gap-2 md:justify-end">
-					<ImportRowSyncTabs value={tab} onChange={setTab} />
-					<RunAutoSyncButton />
-				</div>
-			}
+			actions={<ImportRowSyncTabs value={tab} onChange={setTab} />}
 			perPage={importRowSyncListParams.pagination.perPage}
 			sort={importRowSyncListParams.sort}
 			filter={importRowSyncListParams.filter}

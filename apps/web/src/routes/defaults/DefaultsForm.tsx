@@ -33,7 +33,7 @@ export function DefaultsForm() {
 			<ChildCategorySelectInput
 				source="default_sub_category_id"
 				parentSource="default_category_id"
-				label="Default Sub Category"
+				label="Default Subcategory"
 			/>
 
 			<ReferenceInput
