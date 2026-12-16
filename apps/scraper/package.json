@@ -3,13 +3,17 @@
 	"private": true,
 	"type": "module",
 	"scripts": {
-		"dev": "deno task dev",
-		"start": "deno task start",
+		"dev": "deno run --watch=.env --env-file=.env --unstable-cron --allow-env --allow-net --allow-read --allow-write --allow-run --allow-sys src/main.ts",
+		"compile": "deno compile --target x86_64-unknown-linux-gnu --output dist/scraper --unstable-cron --allow-env --allow-net --allow-read --allow-write --allow-run --allow-sys src/main.ts",
 		"check:ts": "deno check main.ts"
 	},
 	"devDependencies": {
-		"@types/deno": "2.7.1",
+		"@piga/db": "workspace:*",
+		"@types/deno": "2.7.1"
+	},
+	"dependencies": {
 		"israeli-bank-scrapers-core": "6.13.1",
-		"puppeteer-core": "24.40.0"
+		"puppeteer-core": "24.40.0",
+		"zod": "4.6.1"
 	}
 }

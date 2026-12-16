@@ -6,12 +6,13 @@
 		"strict": true,
 		"noEmit": true,
 		"skipLibCheck": true,
-		"types": ["deno", "node"],
-		"paths": {
-			"israeli-bank-scrapers-core/max": [
-				"./node_modules/israeli-bank-scrapers-core/lib/scrapers/max.d.ts"
-			]
-		}
+		"types": ["deno"]
 	},
-	"include": ["*.ts"]
+	"include": [
+		"src/browserSession.ts",
+		"src/interactiveMax.ts",
+		"src/supabase.ts",
+		"src/main.ts",
+		"src/mapping.ts"
+	]
 }
