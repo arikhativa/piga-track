@@ -1,0 +1,10 @@
+{
+	"name": "@piga/scraper",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"dev": "deno task dev",
+		"start": "deno task start",
+		"check:ts": "deno check main.ts"
+	}
+}
