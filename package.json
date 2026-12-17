@@ -4,6 +4,7 @@
 	"type": "module",
 	"scripts": {
 		"dev": "pnpm --filter @piga/web dev",
+		"deploy:scraper": "pnpm --filter @piga/scraper run deploy",
 		"scraper": "pnpm --filter @piga/scraper dev",
 		"functions": "supabase functions serve",
 		"db:start": "supabase start --exclude realtime,storage-api,imgproxy,mailpit,edge-runtime,logflare,vector,supavisor",
@@ -42,5 +43,9 @@
 		"tsx": "^4.23.15",
 		"typescript": "^7.0.2"
 	},
-	"packageManager": "pnpm@12.21.0"
+	"packageManager": "pnpm@12.29.0",
+	"workspaces": [
+		"apps/*",
+		"packages/*"
+	]
 }

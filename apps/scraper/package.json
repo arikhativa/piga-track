@@ -1,15 +1,18 @@
 {
 	"name": "@piga/scraper",
 	"private": true,
+
 	"type": "module",
 	"scripts": {
 		"dev": "deno run --watch=.env --env-file=.env --unstable-cron --allow-env --allow-net --allow-read --allow-write --allow-run --allow-sys src/main.ts",
-		"compile": "deno compile --target x86_64-unknown-linux-gnu --output dist/scraper --unstable-cron --allow-env --allow-net --allow-read --allow-write --allow-run --allow-sys src/main.ts",
+		"compile": "deno compile --node-modules-dir=none --exclude-unused-npm --target x86_64-unknown-linux-gnu --output dist/scraper --unstable-cron --no-prompt --allow-env --allow-net --allow-read --allow-write --allow-run --allow-sys src/main.ts",
+		"deploy": "sh scripts/deploy.sh",
 		"check:ts": "deno check main.ts"
 	},
 	"devDependencies": {
 		"@piga/db": "workspace:*",
-		"@types/deno": "2.7.1"
+		"@types/deno": "2.7.1",
+		"@types/node": "^26.6.6"
 	},
 	"dependencies": {
 		"israeli-bank-scrapers-core": "6.13.1",
