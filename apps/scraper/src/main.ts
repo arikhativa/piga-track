@@ -5,7 +5,8 @@ import { InteractiveMax } from "./interactiveMax.ts";
 import { mapMaxTransactions } from "./mapping.ts";
 import { loadMaxCredential, pushMaxTransactions } from "./supabase.ts";
 
-const schedule = Deno.env.get("MAX_CRON")?.trim() || "0 6 * * *";
+// 02:30 UTC stays within 04:00–06:00 in Israel year-round.
+const schedule = Deno.env.get("MAX_CRON")?.trim() || "30 2 * * *";
 
 async function scrapeMax(
 	browser: Browser,
@@ -82,5 +83,6 @@ await runScrape().catch((error: unknown) => {
 		error instanceof Error ? error.message : "Unknown error",
 	);
 });
+
 Deno.cron("Scrape MAX transactions", schedule, runScrape);
 console.info(`MAX scraper scheduled: ${schedule} (UTC)`);
