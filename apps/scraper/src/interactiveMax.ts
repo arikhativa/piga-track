@@ -25,9 +25,57 @@ function loginState(origin: string, waiting: boolean) {
 }
 
 export class InteractiveMax extends Max.default {
+	override getLoginOptions(
+		credentials: Parameters<Max.default["getLoginOptions"]>[0],
+	) {
+		const options = super.getLoginOptions(credentials);
+		// Replace MAX's sleep-and-retry fallback with one wait for the active form.
+		options.preAction = async () => {
+			const page = this.page;
+			if (await (await page.$("#closePopup"))?.isVisible()) {
+				await page.click("#closePopup");
+			}
+			await page.click(".personal-area > a.go-to-personal-area");
+			console.info("MAX navigation: waiting for login options");
+			const choice = await page.waitForFunction(() => {
+				for (const selector of [
+					".login-link#private",
+					"#login-password-link",
+				]) {
+					const element = document.querySelector(selector);
+					if (element?.checkVisibility({ visibilityProperty: true })) {
+						return selector;
+					}
+				}
+				return false;
+			});
+			if ((await choice.jsonValue()) === ".login-link#private") {
+				await page.click(".login-link#private");
+			}
+			console.info("MAX navigation: waiting for password tab");
+			await page.waitForSelector("#login-password-link", { visible: true });
+			await page.click("#login-password-link");
+			console.info("MAX navigation: waiting for login fields");
+			await Promise.all(
+				options.fields.map(({ selector }) =>
+					page.waitForSelector(
+						`#login-password.tab-pane.active app-user-login-form ${selector}`,
+						{ visible: true },
+					),
+				),
+			);
+		};
+		return options;
+	}
+
 	override async navigateTo(url: string) {
 		// The default navigator rejects non-2xx challenge pages before user interaction.
-		await this.page.goto(url, { waitUntil: "domcontentloaded" });
+		console.info("MAX navigation: loading login page");
+		const response = await this.page.goto(url, {
+			waitUntil: "domcontentloaded",
+		});
+		console.info("MAX login HTTP status:", response?.status() ?? "no response");
+		console.info("MAX navigation: waiting for login page or CAPTCHA");
 		const origin = new URL(url).origin;
 		const state = await this.page.waitForFunction(
 			loginState,
@@ -35,7 +83,10 @@ export class InteractiveMax extends Max.default {
 			origin,
 			false,
 		);
-		if ((await state.jsonValue()) === "ready") return;
+		if ((await state.jsonValue()) === "ready") {
+			console.info("MAX navigation: login page ready");
+			return;
+		}
 
 		console.info(
 			"MAX CAPTCHA detected. Solve it in Chromium within 5 minutes.",

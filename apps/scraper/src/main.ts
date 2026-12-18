@@ -8,6 +8,23 @@ import { loadMaxCredential, pushMaxTransactions } from "./supabase.ts";
 // 02:30 UTC stays within 04:00–06:00 in Israel year-round.
 const schedule = Deno.env.get("MAX_CRON")?.trim() || "30 2 * * *";
 
+// Browser errors may contain URLs, credentials or page content. Log only known categories.
+function failureReason(message = "") {
+	if (/net::ERR_NAME_NOT_RESOLVED/i.test(message)) return "DNS failure";
+	if (/net::ERR_/i.test(message)) return "network error";
+	if (/protocolTimeout|\w+\.\w+ timed out/i.test(message))
+		return "browser protocol timeout";
+	if (/navigation timeout/i.test(message)) return "navigation timeout";
+	if (/timeout|timed out|waiting failed/i.test(message)) return "wait timeout";
+	if (/target closed|session closed|browser has disconnected/i.test(message))
+		return "browser disconnected";
+	if (/execution context was destroyed/i.test(message))
+		return "page context lost";
+	if (/selector|no element found/i.test(message))
+		return "page element not found";
+	return "unclassified error";
+}
+
 async function scrapeMax(
 	browser: Browser,
 	credentials: { username: string; password: string },
@@ -30,12 +47,13 @@ async function scrapeMax(
 		console.info("MAX progress:", type),
 	);
 
-	const result = await scraper.scrape(credentials).catch(() => {
-		throw new Error("Unexpected MAX scrape failure");
+	const result = await scraper.scrape(credentials).catch((error: unknown) => {
+		const reason = failureReason(error instanceof Error ? error.message : "");
+		throw new Error(`Unexpected MAX scrape failure: ${reason}`);
 	});
 	if (!result.success) {
 		throw new Error(
-			`MAX scrape failed: ${result.errorType ?? "UNKNOWN_ERROR"}`,
+			`MAX scrape failed: ${result.errorType ?? "UNKNOWN_ERROR"} (${failureReason(result.errorMessage)})`,
 		);
 	}
 	if (!Array.isArray(result.accounts)) {
@@ -84,5 +102,10 @@ await runScrape().catch((error: unknown) => {
 	);
 });
 
-Deno.cron("Scrape MAX transactions", schedule, runScrape);
+Deno.cron(
+	"Scrape MAX transactions",
+	schedule,
+	{ backoffSchedule: [] },
+	runScrape,
+);
 console.info(`MAX scraper scheduled: ${schedule} (UTC)`);
