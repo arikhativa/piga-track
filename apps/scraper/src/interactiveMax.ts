@@ -89,12 +89,12 @@ export class InteractiveMax extends Max.default {
 		}
 
 		console.info(
-			"MAX CAPTCHA detected. Solve it in Chromium within 5 minutes.",
+			"MAX CAPTCHA detected. Solve it in Chromium within 3 minutes.",
 		);
 		await this.page.bringToFront();
 		await this.page.waitForFunction(
 			loginState,
-			{ polling: 500, timeout: 300000 },
+			{ polling: 500, timeout: 180_000 },
 			origin,
 			true,
 		);

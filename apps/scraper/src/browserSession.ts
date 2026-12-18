@@ -33,7 +33,8 @@ export async function getBrowser(): Promise<Browser> {
 		executablePath,
 		userDataDir,
 		headless: false,
-		protocolTimeout: 30000,
+		// Allow the three-minute manual CAPTCHA wait to finish before the protocol times out.
+		protocolTimeout: 210_000,
 		args: ["--password-store=basic"],
 	});
 	return browser;
