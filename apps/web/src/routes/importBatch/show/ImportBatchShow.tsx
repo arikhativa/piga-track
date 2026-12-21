@@ -1,0 +1,30 @@
+import { Separator } from "#/components/ui/separator";
+import { ImportBatchTitle } from "#/routes/importBatch/ImportBatchTitle";
+import { ImportRowDataTable } from "#/routes/importBatch/ImportRowDataTable";
+import { BatchStatusInput } from "#/routes/importBatch/show/BatchStatusInput";
+import { MergeAllPendingButton } from "#/routes/importBatch/show/MergeAllPendingButton";
+import { ReferenceManyField, Show } from "@/components/admin";
+
+export function ImportBatchShow() {
+	return (
+		<Show title={<ImportBatchTitle />}>
+			<article className="space-y-4">
+				<div className="flex items-center gap-8">
+					<div className="flex items-center gap-2">
+						<MergeAllPendingButton />
+						<Separator orientation="vertical" />
+						<BatchStatusInput />
+					</div>
+				</div>
+				<ReferenceManyField
+					sort={{ field: "date.asc,id", order: "ASC" }}
+					reference="import_row"
+					target="import_batch_id"
+					perPage={1000}
+				>
+					<ImportRowDataTable />
+				</ReferenceManyField>
+			</article>
+		</Show>
+	);
+}

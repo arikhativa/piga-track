@@ -1,0 +1,20 @@
+{
+	"name": "@piga/scraper",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"dev": "deno run --env-file=.env --allow-run=/usr/bin/google-chrome --allow-env --allow-net --allow-read --allow-write --allow-sys src/main.ts",
+		"compile": "deno compile --node-modules-dir=none --exclude-unused-npm --target x86_64-unknown-linux-gnu --output dist/scraper --allow-run=/usr/bin/google-chrome --no-prompt --allow-env --allow-net --allow-read --allow-write --allow-sys src/main.ts",
+		"install:desktop": "pnpm run compile && sh scripts/install.sh",
+		"check:ts": "deno check src/main.ts"
+	},
+	"devDependencies": {
+		"@piga/db": "workspace:*",
+		"@types/deno": "2.7.1",
+		"@types/node": "^26.6.6"
+	},
+	"dependencies": {
+		"puppeteer-core": "24.40.0",
+		"zod": "4.6.1"
+	}
+}

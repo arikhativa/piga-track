@@ -1,0 +1,412 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1787996076785,
+      "tag": "0000_brainy_bill_hollister",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1787996118239,
+      "tag": "0001_rls-v0",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1787997325741,
+      "tag": "0002_rls-v1",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1788015373554,
+      "tag": "0003_outstanding_hardball",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1788015473517,
+      "tag": "0004_added-base-currency",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1788015569511,
+      "tag": "0005_parched_nextwave",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1788015590938,
+      "tag": "0006_rls-v2",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1788022273599,
+      "tag": "0007_broad_winter_soldier",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1788022303707,
+      "tag": "0008_init_transaction_type",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1788022387950,
+      "tag": "0009_rls-v3",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1788022854542,
+      "tag": "0010_previous_tag",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1788075754431,
+      "tag": "0011_tough_blindfold",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1788076325330,
+      "tag": "0012_salty_alice",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1788076351308,
+      "tag": "0013_init_category",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1788078517485,
+      "tag": "0014_omniscient_pyro",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1788078528539,
+      "tag": "0015_rls-v4",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1788079057828,
+      "tag": "0016_mixed_ultragirl",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1788079071723,
+      "tag": "0017_rls-v5",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1788079510074,
+      "tag": "0018_slippery_zodiak",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1788079720109,
+      "tag": "0019_simple_zodiak",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1788099868723,
+      "tag": "0020_third_warstar",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1788101580158,
+      "tag": "0021_rls-v6",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1788527027109,
+      "tag": "0022_lowly_abomination",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1788527052307,
+      "tag": "0023_rls-v7",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1788966299225,
+      "tag": "0024_boring_ultron",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1788966310202,
+      "tag": "0025_rls-v8",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1788968271274,
+      "tag": "0026_cold_banshee",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1788968274008,
+      "tag": "0027_rls-v9",
+      "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1789041269427,
+      "tag": "0028_condemned_thunderbolt_ross",
+      "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1789291455760,
+      "tag": "0029_gray_ogun",
+      "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1789300708367,
+      "tag": "0030_mushy_vivisector",
+      "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1789478999590,
+      "tag": "0031_breezy_nomad",
+      "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1790940646719,
+      "tag": "0032_thin_korg",
+      "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1791191589053,
+      "tag": "0033_old_colleen_wing",
+      "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1791205567807,
+      "tag": "0034_parched_sabra",
+      "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1792255863642,
+      "tag": "0035_smooth_firelord",
+      "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1792598860523,
+      "tag": "0036_bumpy_preak",
+      "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1792600516179,
+      "tag": "0037_military_lady_ursula",
+      "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1793019826741,
+      "tag": "0038_premium_chimera",
+      "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1793185863119,
+      "tag": "0039_overjoyed_the_renegades",
+      "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1793518427994,
+      "tag": "0040_next_alex_power",
+      "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1793519391795,
+      "tag": "0041_military_earthquake",
+      "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1793522651932,
+      "tag": "0042_medical_imperial_guard",
+      "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1793978440232,
+      "tag": "0043_unique_ricochet",
+      "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1793978457357,
+      "tag": "0044_rls-v10",
+      "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1793978477905,
+      "tag": "0045_update_auto_sync_credentials",
+      "breakpoints": true
+    },
+    {
+      "idx": 46,
+      "version": "7",
+      "when": 1793978550206,
+      "tag": "0046_scrape-cron",
+      "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1794052752322,
+      "tag": "0047_concerned_korath",
+      "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1794402940215,
+      "tag": "0048_blushing_silver_surfer",
+      "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "7",
+      "when": 1794405604120,
+      "tag": "0049_bent_arachne",
+      "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1794405747745,
+      "tag": "0050_unique_goliath",
+      "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "7",
+      "when": 1794406943763,
+      "tag": "0051_warm_ricochet",
+      "breakpoints": true
+    },
+    {
+      "idx": 52,
+      "version": "7",
+      "when": 1794408672986,
+      "tag": "0052_clumsy_colonel_america",
+      "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "7",
+      "when": 1794840461185,
+      "tag": "0053_fix-rls",
+      "breakpoints": true
+    },
+    {
+      "idx": 54,
+      "version": "7",
+      "when": 1794841285550,
+      "tag": "0054_special_wendigo",
+      "breakpoints": true
+    },
+    {
+      "idx": 55,
+      "version": "7",
+      "when": 1795605725383,
+      "tag": "0055_static-transaction-type",
+      "breakpoints": true
+    },
+    {
+      "idx": 56,
+      "version": "7",
+      "when": 1796199670679,
+      "tag": "0056_curly_sunspot",
+      "breakpoints": true
+    },
+    {
+      "idx": 57,
+      "version": "7",
+      "when": 1797435051443,
+      "tag": "0057_remove-scrape-cron",
+      "breakpoints": true
+    }
+  ]
+}
