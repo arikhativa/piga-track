@@ -12,9 +12,10 @@ import { type ImportRowSyncTab, ImportRowSyncTabs } from "./ImportRowSyncTabs";
 const visibilityCutoff = Date.parse(importRowVisibilityCutoff);
 const filters = {
 	pending: (row: ImportRow) =>
-		(row.status === "pending" || row.status === "duplicates") &&
-		(row.touched_by_user == null ||
-			new Date(row.touched_by_user).getTime() > 0),
+		(row.status === "dropped" && row.touched_by_user == null) ||
+		((row.status === "pending" || row.status === "duplicates") &&
+			(row.touched_by_user == null ||
+				new Date(row.touched_by_user).getTime() > 0)),
 	"recently-decided": (row: ImportRow) =>
 		(row.status === "merged" || row.status === "dropped") &&
 		row.touched_by_user != null &&
